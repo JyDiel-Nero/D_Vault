@@ -1,9 +1,10 @@
 # Le Vault — Plateforme d'apprentissage & suivi
 
 Plateforme personnelle d'apprentissage et de suivi, bâtie sur le **plan de reconstruction cérébrale**.
-Dix couloirs — six musique/audio (Acoustique, Sonorisation, DJ, MAO/Reaper, Piano, Chant),
-trois carrière (Ingénierie mécanique, Carrière & négociation, Lecture technique) et un
-création littéraire (Recueil poétique, avec son volet juridique et fiscal) — une
+Onze couloirs — six musique/audio (Acoustique, Sonorisation, DJ, MAO/Reaper, Piano, Chant),
+trois carrière (Ingénierie mécanique, Carrière & négociation, Lecture technique), un
+création littéraire (Recueil poétique, volet juridique et fiscal) et un projet doctoral
+(Doctorat en autonomie, avec séparation stricte faits sourcés / extrapolations) — une
 bibliothèque de 1080 exercices MIDI jouables et téléchargeables, un parcours de lecture de
 24 livres, des antisèches imprimables, des formulaires DJ par client, une page Protocole,
 et un espace enseignement.
@@ -82,7 +83,7 @@ je peux te préparer un guide pas-à-pas pour cette partie le moment venu.
 
 - **Tableau de bord** — les 7 principes du protocole, la semaine périodisée à cocher,
   le journal de séance avec métrique objective et courbe de tendance.
-- **Couloirs** — les 6 domaines, leurs phases à cocher, et pour chacun des exercices
+- **Couloirs** — les 11 domaines, leurs phases à cocher, et pour chacun des exercices
   guidés avec la métrique à mesurer.
 - **Oreille** — 1080 exercices MIDI : écoute en un clic dans le navigateur *ou*
   téléchargement du fichier `.mid` pour Reaper. Tempo réglable, suivi de complétion.
@@ -113,3 +114,75 @@ le transfert entre tâches est faible. Ce qui fonctionne est cumulatif — prati
 domaine, condition physique, sommeil, exposition graduée au stress, attention — et compose, sur
 des années, la prise de décision experte par reconnaissance. Cette plateforme est un outil de
 discipline et de mesure, pas un raccourci.
+
+
+---
+
+## ⚠️ Dépannage : « je ne vois pas la nouvelle version après redéploiement »
+
+Le site en ligne montre encore l'ancienne version alors que vous avez remplacé les fichiers ?
+C'est presque toujours l'une de ces deux causes. Faites-les dans l'ordre.
+
+### 1. Vider le cache Cloudflare (cause n°1)
+
+Cloudflare garde en cache l'ancienne page `index.html`, qui pointe vers l'ancien code.
+
+1. Dashboard Cloudflare → votre projet Pages.
+2. **Caching** → **Purge Everything** (ou « Purger tout »).
+3. Rechargez le site avec un **rechargement forcé** : `Ctrl + Shift + R` (Windows/Linux)
+   ou `Cmd + Shift + R` (Mac). Ou testez en **navigation privée**.
+
+### 2. Supprimer les anciens fichiers `assets/` fantômes (spécifique à l'upload GitHub)
+
+Chaque build crée un fichier au nom unique, ex. `index-_9-hfxta.js`. Quand vous glissez
+le nouveau dossier `assets/` sur GitHub, l'upload **ajoute** le nouveau fichier à côté de
+l'ancien sans supprimer ce dernier. Ce n'est pas bloquant en soi, mais ça encombre.
+Pour repartir propre : sur GitHub, ouvrez le dossier `assets/`, supprimez les anciens
+`index-*.js` et `index-*.css` qui ne correspondent pas à ceux du nouveau `dist/assets/`.
+
+### Comment vérifier quelle version est réellement servie
+
+Sur le site en ligne : clic droit → **Afficher le code source de la page**
+(ou tapez `view-source:` devant l'adresse). Cherchez la ligne `<script ... src=...>`.
+Le nom du fichier `.js` doit être **identique** à celui présent dans votre `dist/assets/`.
+S'il diffère, c'est que l'ancien `index.html` est encore servi (→ videz le cache, étape 1).
+
+---
+
+## ✅ Méthode de déploiement recommandée : Direct Upload Cloudflare (un seul ZIP)
+
+Plus fiable que le glisser-déposer fichier par fichier sur GitHub : Cloudflare remplace
+**tout** le site d'un coup, aucun fichier fantôme possible.
+
+1. Dashboard Cloudflare → **Workers & Pages** → **Create** → onglet **Pages**
+   → **Upload assets** (et non « Connect to Git »).
+2. Donnez un nom au projet.
+3. Glissez directement le fichier **`le-vault-dist.zip`** (Cloudflare décompresse tout seul),
+   ou glissez le **contenu** du dossier `dist`.
+4. **Deploy**. À chaque mise à jour, revenez sur le projet → **Create new deployment**
+   → glissez le nouveau ZIP. L'ancienne version est intégralement remplacée.
+
+Avec cette méthode, GitHub devient optionnel (utile seulement pour versionner le code source).
+
+---
+
+## Nouveautés v2026-12-14-3
+
+- **Cours lisibles dans le site** : menu « Cours » (28 documents) et bouton « Lire » dans l'onglet
+  Documents de chaque couloir. Le .docx reste téléchargeable.
+- **MAO** : curriculum complet, 42 semaines (avant : 1 seule semaine remplie, et S25-S42 absentes).
+- **Poésie et Doctorat** : un dossier complet chacun (avant : aucun document).
+- Chiffres revérifiés sur sources officielles le 14/12/2026 (frais de doctorat 2026-2027, taux
+  et seuils des artistes-auteurs).
+- Bloc « Aujourd'hui », menu mobile, semaine remise à zéro le lundi, import sécurisé, etc. :
+  voir `CHANGELOG.md`.
+
+### Mettre à jour un cours (pour un développeur)
+Après avoir modifié ou ajouté un .docx dans `public/docs/` (et `src/data/documents.json`) :
+```
+pip install mammoth python-docx
+python3 scripts/build_cours.py        # pages lisibles en ligne (public/cours/)
+python3 scripts/extract_mao.py        # seulement si un document MAO a changé
+python3 scripts/build_poesie_doc.py   # seulement si le contenu Poésie du site a changé
+VITE_VAULT_VERSION=v2026-12-14-3 npm run build
+```

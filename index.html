@@ -6,11 +6,19 @@
     <meta name="theme-color" content="#0E1316" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <title>Le Vault — Plateforme d'apprentissage & suivi</title>
-    <meta name="description" content="Plateforme personnelle d'apprentissage et de suivi, bâtie sur le plan de reconstruction cérébrale : six couloirs, exercices d'oreille MIDI, antisèches, formulaires DJ, espace enseignement." />
-    <script type="module" crossorigin src="./assets/index-_9-hfxta.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-R_PJvpon.css">
+    <meta name="description" content="Plateforme personnelle d'apprentissage et de suivi, bâtie sur le plan de reconstruction cérébrale : onze couloirs, 1080 exercices d'oreille MIDI, cours lisibles en ligne, antisèches, formulaires DJ, espace enseignement." />
+    <script type="module" crossorigin src="./assets/index-CcQAtZZE.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CdP9xt12.css">
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Lien direct /oreille (ou /oreille/) → /#/oreille : l'application utilise des adresses en #
+      (function () {
+        var r = ['couloirs', 'protocole', 'livres', 'oreille', 'antiseches', 'formulaires', 'enseignement'];
+        var p = location.pathname.replace(/\/+$/, ''), s = p.split('/').pop();
+        if (!location.hash && r.indexOf(s) >= 0) location.replace(p.slice(0, p.length - s.length) + '#/' + s);
+      })();
+    </script>
   </body>
 </html>
